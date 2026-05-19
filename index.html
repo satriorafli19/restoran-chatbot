@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Savoria Bistro & Smart AI Q&A Assistant</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2 family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Animate.css for smooth entrance effects -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bistro: {
+                            50: '#fdfbf7',
+                            100: '#fcf6e8',
+                            200: '#f7e7c4',
+                            500: '#d9a05b',
+                            600: '#c5853f',
+                            800: '#5c3a21',
+                            900: '#2b1a0d',
+                            darkBg: '#121212',
+                            cardBg: '#1e1e1e'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar for Chat Bubble */
+        .chat-scrollbar::-webkit-scrollbar {
+            width: 5px;
+        }
+        .chat-scrollbar::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05);
+            border-radius: 10px;
+        }
+        .chat-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(217, 160, 91, 0.4);
+            border-radius: 10px;
+        }
+        .chat-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(217, 160, 91, 0.7);
+        }
+        /* Custom Typing Indicator Dot Animation */
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-6px); }
+        }
+        .typing-dot {
+            animation: typingBounce 1.2s infinite ease-in-out;
+        }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    </style>
+</head>
+<body class="bg-bistro-50 text-stone-800 font-sans antialiased flex flex-col min-h-full overflow-x-hidden">
+
+    <!-- Navbar -->
+    <nav class="fixed top-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md shadow-sm transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center gap-2">
+                    <a href="#/beranda" class="text-2xl font-serif font-bold text-bistro-900 tracking-wide">Savoria<span class="text-bistro-500">.</span></a>
+                </div>
+                <!-- Nav Links Desktop (Multi-page SPA links) -->
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#/beranda" data-link="beranda" class="nav-link text-stone-600 hover:text-bistro-500 transition font-medium text-sm py-2 border-b-2 border-transparent">Beranda</a>
+                    <a href="#/tentang" data-link="tentang" class="nav-link text-stone-600 hover:text-bistro-500 transition font-medium text-sm py-2 border-b-2 border-transparent">Tentang Kami</a>
+                    <a href="#/menu" data-link="menu" class="nav-link text-stone-600 hover:text-bistro-500 transition font-medium text-sm py-2 border-b-2 border-transparent">Menu Unggulan</a>
+                    <a href="#/testimoni" data-link="testimoni" class="nav-link text-stone-600 hover:text-bistro-500 transition font-medium text-sm py-2 border-b-2 border-transparent">Testimoni</a>
+                </div>
+                <!-- Action CTA -->
+                <div class="hidden md:block">
+                    <button onclick="toggleChatbot(true)" class="bg-bistro-900 hover:bg-bistro-800 text-white font-medium text-sm px-6 py-3 rounded-full shadow-lg transition duration-300 transform hover:scale-105 flex items-center gap-2">
+                        <i class="fa-solid fa-comments"></i> Tanya Tanya Chatbot
+                    </button>
+                </div>
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center">
+                    <button onclick="toggleMobileMenu()" class="text-stone-700 hover:text-bistro-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-bistro-500">
+                        <i id="mobile-menu-icon" class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu (Collapsed) -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-stone-100 transition duration-300 ease-in-out px-4 pt-2 pb-6 space-y-3 shadow-inner">
+            <a href="#/beranda" onclick="toggleMobileMenu()" data-link="beranda" class="mobile-nav-link block text-stone-600 hover:text-bistro-500 transition font-medium py-2">Beranda</a>
+            <a href="#/tentang" onclick="toggleMobileMenu()" data-link="tentang" class="mobile-nav-link block text-stone-600 hover:text-bistro-500 transition font-medium py-2">Tentang Kami</a>
+            <a href="#/menu" onclick="toggleMobileMenu()" data-link="menu" class="mobile-nav-link block text-stone-600 hover:text-bistro-500 transition font-medium py-2">Menu Unggulan</a>
+            <a href="#/testimoni" onclick="toggleMobileMenu()" data-link="testimoni" class="mobile-nav-link block text-stone-600 hover:text-bistro-500 transition font-medium py-2">Testimoni</a>
+            <button onclick="toggleMobileMenu(); toggleChatbot(true)" class="w-full bg-bistro-900 text-white font-medium text-sm px-5 py-3 rounded-xl shadow-md flex items-center justify-center gap-2">
+                <i class="fa-solid fa-comments"></i> Tanya Tanya Chatbot
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content Wrapper for SPA views -->
+    <main class="flex-1 pt-20">
+
+        <!-- ================= PAGE: BERANDA ================= -->
+        <section id="view-beranda" class="router-view hidden animate__animated animate__fadeIn">
+            <!-- Hero Banner -->
+            <div class="relative min-h-[calc(100vh-80px)] flex items-center bg-stone-50 overflow-hidden">
+                <div class="absolute inset-0 z-0 bg-cover bg-center opacity-[0.03] pointer-events-none" style="background-image: url('https://placehold.co/1920x1080/FFFFFF/000000?text=FoodPattern');"></div>
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                    <!-- Left Text Content -->
+                    <div class="lg:col-span-7 flex flex-col justify-center space-y-6">
+                        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-100 text-bistro-800 text-xs font-semibold tracking-wider uppercase w-max animate-pulse">
+                            ✨ Kuliner Berkelas Bintang Lima
+                        </span>
+                        <h1 class="text-4xl sm:text-6xl font-serif font-bold text-bistro-900 leading-tight">
+                            Cita Rasa Autentik <br>
+                            <span class="text-bistro-500 italic font-medium">Dalam Setiap Suapan</span>
+                        </h1>
+                        <p class="text-stone-600 text-base sm:text-lg max-w-xl leading-relaxed">
+                            Kami menghadirkan petualangan rasa premium dengan bahan-bahan organik segar langsung dari perkebunan terpilih, diolah oleh Chef profesional berkelas dunia untuk santapan sempurna Anda.
+                        </p>
+                        <!-- CTA Actions -->
+                        <div class="flex flex-col sm:flex-row gap-4 pt-4">
+                            <a href="#/menu" class="px-8 py-4 bg-bistro-900 hover:bg-bistro-800 text-white font-semibold rounded-full shadow-xl transition-all duration-300 text-center transform hover:scale-102 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-utensils"></i> Eksplor Menu Kami
+                            </a>
+                            <button onclick="toggleChatbot(true)" class="px-8 py-4 bg-white hover:bg-stone-50 text-bistro-900 font-semibold rounded-full border border-stone-200 shadow-sm transition-all duration-300 text-center flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-robot text-bistro-500"></i> Tanya Chatbot Q&A
+                            </button>
+                        </div>
+                        <!-- Mini Badges -->
+                        <div class="grid grid-cols-3 gap-6 pt-8 border-t border-stone-200">
+                            <div>
+                                <p class="text-2xl sm:text-3xl font-bold text-bistro-900 font-serif">4.9<span class="text-bistro-500">*</span></p>
+                                <p class="text-xs text-stone-500 uppercase tracking-wider font-semibold mt-1">Ulasan Google</p>
+                            </div>
+                            <div>
+                                <p class="text-2xl sm:text-3xl font-bold text-bistro-900 font-serif">100%</p>
+                                <p class="text-xs text-stone-500 uppercase tracking-wider font-semibold mt-1">Bahan Halal & Segar</p>
+                            </div>
+                            <div>
+                                <p class="text-2xl sm:text-3xl font-bold text-bistro-900 font-serif">25+</p>
+                                <p class="text-xs text-stone-500 uppercase tracking-wider font-semibold mt-1">Resep Legendaris</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Right Graphic / Image Container -->
+                    <div class="lg:col-span-5 relative flex justify-center items-center">
+                        <div class="absolute w-[300px] h-[300px] sm:w-[450px] sm:h-[450px] rounded-full bg-gradient-to-tr from-bistro-200 to-amber-100 blur-3xl opacity-60 -z-10 animate-pulse"></div>
+                        <div class="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white w-full max-w-[420px] transform hover:rotate-2 transition duration-500 group">
+                            <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80" 
+                                 alt="Savoria Bistro Signature Dish" 
+                                 class="object-cover w-full h-[320px] sm:h-[450px] group-hover:scale-110 transition duration-700"
+                                 onerror="this.src='https://placehold.co/600x800/2b1a0d/f7e7c4?text=Savoria+Signature+Dish'">
+                            <div class="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-md p-4 rounded-2xl shadow-lg flex items-center justify-between">
+                                <div>
+                                    <p class="text-xs text-bistro-600 font-bold uppercase tracking-wider">Chef's Signature</p>
+                                    <h4 class="font-serif font-bold text-stone-900 text-sm sm:text-base">Prime Wagyu Tenderloin</h4>
+                                </div>
+                                <span class="text-bistro-900 font-bold text-base bg-amber-100 px-3 py-1 rounded-lg">Rp 245K</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PAGE: TENTANG KAMI ================= -->
+        <section id="view-tentang" class="router-view hidden animate__animated animate__fadeIn">
+            <div class="py-20 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                        <!-- Left Image Collage -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-4">
+                                <img src="https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?auto=format&fit=crop&w=500&q=80" alt="Interior Restoran" class="rounded-2xl shadow-md w-full h-48 sm:h-64 object-cover" onerror="this.src='https://placehold.co/400x500/2b1a0d/f7e7c4?text=Interior'">
+                                <img src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=500&q=80" alt="Dapur Restoran" class="rounded-2xl shadow-md w-full h-32 sm:h-48 object-cover" onerror="this.src='https://placehold.co/400x300/2b1a0d/f7e7c4?text=Chef'">
+                            </div>
+                            <div class="pt-8">
+                                <img src="https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?auto=format&fit=crop&w=500&q=80" alt="Chef Bekerja" class="rounded-2xl shadow-lg w-full h-80 sm:h-96 object-cover" onerror="this.src='https://placehold.co/400x600/2b1a0d/f7e7c4?text=Chef+Action'">
+                            </div>
+                        </div>
+                        <!-- Right Content -->
+                        <div class="space-y-6">
+                            <span class="text-bistro-500 font-semibold tracking-wider uppercase text-sm">Warisan Kuliner Terbaik</span>
+                            <h2 class="text-3xl sm:text-4xl font-serif font-bold text-bistro-900">Menghadirkan Kelezatan & Pengalaman Makan Tak Terlupakan</h2>
+                            <p class="text-stone-600 leading-relaxed">
+                                Sejak tahun 2018, Savoria Bistro berkomitmen menyajikan karya seni kuliner terbaik. Kami menggabungkan warisan resep kuliner tradisional dengan teknik plating modern yang memanjakan mata sekaligus lidah Anda.
+                            </p>
+                            <p class="text-stone-600 leading-relaxed">
+                                Kami menjamin kenyamanan Anda, baik untuk makan malam romantis, perayaan bisnis, maupun momen hangat bersama keluarga tercinta.
+                            </p>
+                            <div class="grid grid-cols-2 gap-4 pt-4">
+                                <div class="flex items-start gap-3">
+                                    <span class="p-2 bg-amber-50 rounded-xl text-bistro-500"><i class="fa-solid fa-pepper-hot text-xl"></i></span>
+                                    <div>
+                                        <h4 class="font-bold text-stone-900">Rasa Otentik</h4>
+                                        <p class="text-xs text-stone-500">Rempah & herba pilihan kualitas ekspor.</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-3">
+                                    <span class="p-2 bg-amber-50 rounded-xl text-bistro-500"><i class="fa-solid fa-mug-hot text-xl"></i></span>
+                                    <div>
+                                        <h4 class="font-bold text-stone-900">Suasana Nyaman</h4>
+                                        <p class="text-xs text-stone-500">Desain interior klasik modern nan sejuk.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STATISTICS / EXTRA DETAILS -->
+                    <div class="mt-20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 bg-bistro-900 p-10 rounded-3xl text-white text-center">
+                        <div class="p-4 border-r border-stone-800 last:border-none">
+                            <h3 class="text-4xl font-serif font-bold text-bistro-500">12k+</h3>
+                            <p class="text-sm text-stone-400 mt-2">Pelanggan Puas</p>
+                        </div>
+                        <div class="p-4 border-r border-stone-800 last:border-none">
+                            <h3 class="text-4xl font-serif font-bold text-bistro-500">15+</h3>
+                            <p class="text-sm text-stone-400 mt-2">Chef Berpengalaman</p>
+                        </div>
+                        <div class="p-4 border-r border-stone-800 last:border-none">
+                            <h3 class="text-4xl font-serif font-bold text-bistro-500">50+</h3>
+                            <p class="text-sm text-stone-400 mt-2">Bahan Organik Segar</p>
+                        </div>
+                        <div class="p-4 border-r border-stone-800 last:border-none">
+                            <h3 class="text-4xl font-serif font-bold text-bistro-500">4</h3>
+                            <p class="text-sm text-stone-400 mt-2">Penghargaan Nasional</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PAGE: MENU UNGGULAN ================= -->
+        <section id="view-menu" class="router-view hidden animate__animated animate__fadeIn">
+            <div class="py-20 bg-stone-50">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center max-w-2xl mx-auto mb-10">
+                        <span class="text-bistro-500 font-semibold tracking-wider uppercase text-sm">Menu Pilihan</span>
+                        <h2 class="text-3xl sm:text-4xl font-serif font-bold text-bistro-900 mt-2">Pilih Cita Rasa Favorit Anda</h2>
+                        <p class="text-stone-500 text-sm sm:text-base mt-2">Silakan cari atau saring berdasarkan kategori menu hidangan kreasi terbaik kami.</p>
+                    </div>
+
+                    <!-- Live Search & Sort Bar -->
+                    <div class="max-w-md mx-auto mb-8 relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-stone-400">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </span>
+                        <input id="menu-search" type="text" oninput="searchMenu()" placeholder="Cari nama menu (misal: Wagyu, Salmon)..." class="w-full bg-white text-stone-800 pl-11 pr-4 py-3 rounded-full border border-stone-200 focus:outline-none focus:ring-2 focus:ring-bistro-500 shadow-sm text-sm">
+                    </div>
+
+                    <!-- Menu Category Tabs -->
+                    <div class="flex flex-wrap justify-center gap-2 sm:gap-4 mb-10">
+                        <button onclick="switchMenuTab('all')" class="menu-tab-btn px-5 py-2.5 rounded-full font-medium text-xs sm:text-sm transition duration-300 bg-bistro-900 text-white shadow-md" data-category="all">Semua Menu</button>
+                        <button onclick="switchMenuTab('main')" class="menu-tab-btn px-5 py-2.5 rounded-full font-medium text-xs sm:text-sm transition duration-300 bg-white text-stone-600 hover:bg-stone-100 border border-stone-200" data-category="main">Makanan Utama</button>
+                        <button onclick="switchMenuTab('appetizer')" class="menu-tab-btn px-5 py-2.5 rounded-full font-medium text-xs sm:text-sm transition duration-300 bg-white text-stone-600 hover:bg-stone-100 border border-stone-200" data-category="appetizer">Pembuka</button>
+                        <button onclick="switchMenuTab('dessert')" class="menu-tab-btn px-5 py-2.5 rounded-full font-medium text-xs sm:text-sm transition duration-300 bg-white text-stone-600 hover:bg-stone-100 border border-stone-200" data-category="dessert">Pencuci Mulut</button>
+                        <button onclick="switchMenuTab('drink')" class="menu-tab-btn px-5 py-2.5 rounded-full font-medium text-xs sm:text-sm transition duration-300 bg-white text-stone-600 hover:bg-stone-100 border border-stone-200" data-category="drink">Minuman</button>
+                    </div>
+
+                    <!-- Menu Cards Grid -->
+                    <div id="menu-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <!-- Card 1: Main -->
+                        <div class="menu-card bg-white rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1" data-category="main">
+                            <div class="h-56 relative overflow-hidden group">
+                                <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=500&q=80" alt="Prime Wagyu Tenderloin" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" onerror="this.src='https://placehold.co/500x300/2b1a0d/f7e7c4?text=Steak'">
+                                <span class="absolute top-4 right-4 bg-bistro-500 text-white font-bold text-xs px-3 py-1 rounded-full uppercase tracking-wider">Terlaris</span>
+                            </div>
+                            <div class="p-6">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="font-serif font-bold text-stone-900 text-lg menu-title">Prime Wagyu Tenderloin</h3>
+                                    <span class="text-bistro-600 font-bold flex-shrink-0">Rp 245.000</span>
+                                </div>
+                                <p class="text-stone-500 text-sm mb-4">Daging sapi Wagyu premium MB5, dipanggang dengan mentega herba, dilengkapi truffle fries murni.</p>
+                                <button onclick="askBotAbout('Prime Wagyu Tenderloin')" class="w-full py-2.5 border border-amber-200 hover:bg-amber-50 text-bistro-600 font-semibold rounded-xl text-xs transition duration-300 flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-circle-question"></i> Tanya Detail via Chatbot
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Main -->
+                        <div class="menu-card bg-white rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1" data-category="main">
+                            <div class="h-56 relative overflow-hidden group">
+                                <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=500&q=80" alt="Grilled Atlantic Salmon" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" onerror="this.src='https://placehold.co/500x300/2b1a0d/f7e7c4?text=Salmon'">
+                            </div>
+                            <div class="p-6">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="font-serif font-bold text-stone-900 text-lg menu-title">Grilled Atlantic Salmon</h3>
+                                    <span class="text-bistro-600 font-bold flex-shrink-0">Rp 185.000</span>
+                                </div>
+                                <p class="text-stone-500 text-sm mb-4">Salmon Atlantik segar, saus lemon mentega, quinoa panggang dan asparagus organik.</p>
+                                <button onclick="askBotAbout('Grilled Atlantic Salmon')" class="w-full py-2.5 border border-amber-200 hover:bg-amber-50 text-bistro-600 font-semibold rounded-xl text-xs transition duration-300 flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-circle-question"></i> Tanya Detail via Chatbot
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Appetizer -->
+                        <div class="menu-card bg-white rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1" data-category="appetizer">
+                            <div class="h-56 relative overflow-hidden group">
+                                <img src="https://images.unsplash.com/photo-1572448868799-a47071850dca?auto=format&fit=crop&w=500&q=80" alt="Creamy Italian Burrata" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" onerror="this.src='https://placehold.co/500x300/2b1a0d/f7e7c4?text=Salad'">
+                                <span class="absolute top-4 right-4 bg-bistro-900 text-white font-bold text-xs px-3 py-1 rounded-full uppercase tracking-wider">Chef Pick</span>
+                            </div>
+                            <div class="p-6">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="font-serif font-bold text-stone-900 text-lg menu-title">Creamy Italian Burrata</h3>
+                                    <span class="text-bistro-600 font-bold flex-shrink-0">Rp 115.000</span>
+                                </div>
+                                <p class="text-stone-500 text-sm mb-4">Burrata keju krimi, tomat pusaka manis, saus pesto kemangi aromatik, dan cuka balsamiko hitam.</p>
+                                <button onclick="askBotAbout('Creamy Italian Burrata')" class="w-full py-2.5 border border-amber-200 hover:bg-amber-50 text-bistro-600 font-semibold rounded-xl text-xs transition duration-300 flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-circle-question"></i> Tanya Detail via Chatbot
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Card 4: Dessert -->
+                        <div class="menu-card bg-white rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1" data-category="dessert">
+                            <div class="h-56 relative overflow-hidden group">
+                                <img src="https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=500&q=80" alt="Savoria Molten Lava" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" onerror="this.src='https://placehold.co/500x300/2b1a0d/f7e7c4?text=Dessert'">
+                            </div>
+                            <div class="p-6">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="font-serif font-bold text-stone-900 text-lg menu-title">Savoria Molten Lava</h3>
+                                    <span class="text-bistro-600 font-bold flex-shrink-0">Rp 75.000</span>
+                                </div>
+                                <p class="text-stone-500 text-sm mb-4">Kue cokelat Belgia murni berlelehan, disajikan hangat dengan gelato vanilla bourbon madu.</p>
+                                <button onclick="askBotAbout('Savoria Molten Lava')" class="w-full py-2.5 border border-amber-200 hover:bg-amber-50 text-bistro-600 font-semibold rounded-xl text-xs transition duration-300 flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-circle-question"></i> Tanya Detail via Chatbot
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Card 5: Drink -->
+                        <div class="menu-card bg-white rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1" data-category="drink">
+                            <div class="h-56 relative overflow-hidden group">
+                                <img src="https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=500&q=80" alt="Ruby Red Citrus Mocktail" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" onerror="this.src='https://placehold.co/500x300/2b1a0d/f7e7c4?text=Drink'">
+                            </div>
+                            <div class="p-6">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="font-serif font-bold text-stone-900 text-lg menu-title">Ruby Red Citrus Mocktail</h3>
+                                    <span class="text-bistro-600 font-bold flex-shrink-0">Rp 60.000</span>
+                                </div>
+                                <p class="text-stone-500 text-sm mb-4">Sari buah delima merah, jeruk mandarin peras segar, ekstrak mint, dan air soda soda berkilau.</p>
+                                <button onclick="askBotAbout('Ruby Red Citrus Mocktail')" class="w-full py-2.5 border border-amber-200 hover:bg-amber-50 text-bistro-600 font-semibold rounded-xl text-xs transition duration-300 flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-circle-question"></i> Tanya Detail via Chatbot
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Card 6: Appetizer -->
+                        <div class="menu-card bg-white rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1" data-category="appetizer">
+                            <div class="h-56 relative overflow-hidden group">
+                                <img src="https://images.unsplash.com/photo-1608897013039-887f21d8c804?auto=format&fit=crop&w=500&q=80" alt="Gold Parmesan Truffle Fries" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" onerror="this.src='https://placehold.co/500x300/2b1a0d/f7e7c4?text=Truffle+Fries'">
+                            </div>
+                            <div class="p-6">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="font-serif font-bold text-stone-900 text-lg menu-title">Gold Parmesan Truffle Fries</h3>
+                                    <span class="text-bistro-600 font-bold flex-shrink-0">Rp 80.000</span>
+                                </div>
+                                <p class="text-stone-500 text-sm mb-4">Kentang impor renyah dilapisi minyak truffle hitam asli, keju parmesan parut impor, dan daun rosemary.</p>
+                                <button onclick="askBotAbout('Gold Parmesan Truffle Fries')" class="w-full py-2.5 border border-amber-200 hover:bg-amber-50 text-bistro-600 font-semibold rounded-xl text-xs transition duration-300 flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-circle-question"></i> Tanya Detail via Chatbot
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PAGE: TESTIMONI ================= -->
+        <section id="view-testimoni" class="router-view hidden animate__animated animate__fadeIn">
+            <div class="py-20 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center max-w-2xl mx-auto mb-16">
+                        <span class="text-bistro-500 font-semibold tracking-wider uppercase text-sm">Ulasan Pengunjung</span>
+                        <h2 class="text-3xl sm:text-4xl font-serif font-bold text-bistro-900 mt-2">Kisah Indah dari Tamu Kami</h2>
+                        <p class="text-stone-500 text-sm sm:text-base mt-2">Kepuasan Anda adalah prioritas terbesar kami. Berikut ulasan jujur dari pelanggan setia Savoria.</p>
+                    </div>
+
+                    <!-- Testimonial Cards Grid -->
+                    <div id="testimonial-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+                        <!-- Testimonial 1 -->
+                        <div class="bg-stone-50 p-8 rounded-3xl border border-stone-100 flex flex-col justify-between">
+                            <div class="space-y-4">
+                                <div class="flex text-amber-400 gap-1">
+                                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                                </div>
+                                <p class="text-stone-600 italic">"Steak Wagyu-nya benar-benar juara! Dagingnya lumer di mulut dan bumbunya meresap sampai ke dalam. Desain tempatnya juga elegan sekali untuk diner formal."</p>
+                            </div>
+                            <div class="flex items-center gap-4 pt-6 mt-6 border-t border-stone-200">
+                                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80" alt="Riana Wijaya" class="w-12 h-12 rounded-full object-cover">
+                                <div>
+                                    <h4 class="font-bold text-stone-900 text-sm">Riana Wijaya</h4>
+                                    <p class="text-xs text-stone-400">Pengusaha Kreatif</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Testimonial 2 -->
+                        <div class="bg-stone-50 p-8 rounded-3xl border border-stone-100 flex flex-col justify-between">
+                            <div class="space-y-4">
+                                <div class="flex text-amber-400 gap-1">
+                                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                                </div>
+                                <p class="text-stone-600 italic">"Kemarin saya bingung mau pesan apa, tapi untungnya di landing page ada chatbot Q&A-nya! Responsnya instan dan sangat informatif menjelaskan opsi vegan. Hebat!"</p>
+                            </div>
+                            <div class="flex items-center gap-4 pt-6 mt-6 border-t border-stone-200">
+                                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" alt="Aris Setiawan" class="w-12 h-12 rounded-full object-cover">
+                                <div>
+                                    <h4 class="font-bold text-stone-900 text-sm">Aris Setiawan</h4>
+                                    <p class="text-xs text-stone-400">Software Engineer</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Testimonial 3 -->
+                        <div class="bg-stone-50 p-8 rounded-3xl border border-stone-100 flex flex-col justify-between">
+                            <div class="space-y-4">
+                                <div class="flex text-amber-400 gap-1">
+                                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                                </div>
+                                <p class="text-stone-600 italic">"Servis nomor satu. Pelayanan ramah, makanan keluar tepat waktu, dan mocktail citrus delima merahnya sangat menyegarkan dahaga. Highly recommended!"</p>
+                            </div>
+                            <div class="flex items-center gap-4 pt-6 mt-6 border-t border-stone-200">
+                                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=150&q=80" alt="Kania Putri" class="w-12 h-12 rounded-full object-cover">
+                                <div>
+                                    <h4 class="font-bold text-stone-900 text-sm">Kania Putri</h4>
+                                    <p class="text-xs text-stone-400">Travel Blogger</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- USER TESTIMONIAL FORM -->
+                    <div class="max-w-xl mx-auto bg-stone-50 p-8 sm:p-10 rounded-3xl border border-stone-100 shadow-sm">
+                        <h3 class="font-serif font-bold text-stone-900 text-2xl text-center mb-2">Bagikan Pengalaman Anda</h3>
+                        <p class="text-center text-sm text-stone-500 mb-6">Ulasan Anda membantu kami menjaga kualitas cita rasa tetap prima.</p>
+                        
+                        <form id="testimonial-form" onsubmit="submitTestimonial(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-stone-700 uppercase tracking-wide mb-1.5">Nama Lengkap</label>
+                                <input type="text" id="testi-name" required class="w-full bg-white text-stone-800 px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-bistro-500 text-sm" placeholder="Contoh: Budi Santoso">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-stone-700 uppercase tracking-wide mb-1.5">Pekerjaan / Jabatan</label>
+                                <input type="text" id="testi-role" required class="w-full bg-white text-stone-800 px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-bistro-500 text-sm" placeholder="Contoh: Kuliner Enthusiast">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-stone-700 uppercase tracking-wide mb-1.5">Penilaian (Bintang)</label>
+                                <select id="testi-stars" class="w-full bg-white text-stone-800 px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-bistro-500 text-sm">
+                                    <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+                                    <option value="4">⭐⭐⭐⭐ (4/5)</option>
+                                    <option value="3">⭐⭐⭐ (3/5)</option>
+                                    <option value="2">⭐⭐ (2/5)</option>
+                                    <option value="1">⭐ (1/5)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-stone-700 uppercase tracking-wide mb-1.5">Pesan Ulasan</label>
+                                <textarea id="testi-message" rows="4" required class="w-full bg-white text-stone-800 px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-bistro-500 text-sm resize-none" placeholder="Tuliskan pengalaman kuliner Anda di Savoria Bistro..."></option></textarea>
+                            </div>
+                            <button type="submit" class="w-full py-3.5 bg-bistro-900 hover:bg-bistro-800 text-white font-semibold rounded-xl text-sm transition duration-300 shadow-md">
+                                Kirim Ulasan Saya
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-bistro-900 text-stone-300 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-12 border-b border-stone-800 pb-12 mb-8">
+            <!-- Brand Column -->
+            <div class="space-y-4">
+                <span class="text-2xl font-serif font-bold text-white tracking-wide">Savoria<span class="text-bistro-500">.</span></span>
+                <p class="text-sm text-stone-400 leading-relaxed">
+                    Sajian kuliner mewah bertaraf internasional yang mengedepankan kesegaran cita rasa murni langsung ke atas meja makan Anda.
+                </p>
+                <div class="flex space-x-4">
+                    <a href="#" class="w-9 h-9 bg-stone-800 hover:bg-bistro-500 rounded-full flex items-center justify-center text-white transition duration-300"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="w-9 h-9 bg-stone-800 hover:bg-bistro-500 rounded-full flex items-center justify-center text-white transition duration-300"><i class="fa-brands fa-facebook"></i></a>
+                    <a href="#" class="w-9 h-9 bg-stone-800 hover:bg-bistro-500 rounded-full flex items-center justify-center text-white transition duration-300"><i class="fa-brands fa-tiktok"></i></a>
+                </div>
+            </div>
+            <!-- Quick Links -->
+            <div class="space-y-4">
+                <h4 class="text-white font-semibold text-base font-serif">Navigasi</h4>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="#/beranda" class="hover:text-bistro-500 transition">Beranda</a></li>
+                    <li><a href="#/tentang" class="hover:text-bistro-500 transition">Tentang Kami</a></li>
+                    <li><a href="#/menu" class="hover:text-bistro-500 transition">Menu Unggulan</a></li>
+                    <li><a href="#/testimoni" class="hover:text-bistro-500 transition">Testimoni</a></li>
+                </ul>
+            </div>
+            <!-- Operational Hours -->
+            <div class="space-y-4">
+                <h4 class="text-white font-semibold text-base font-serif">Jam Operasional</h4>
+                <ul class="space-y-2 text-sm text-stone-400">
+                    <li><span class="text-white">Senin - Jumat:</span> 10:00 - 22:00 WIB</li>
+                    <li><span class="text-white">Sabtu - Minggu:</span> 09:00 - 23:00 WIB</li>
+                    <li class="pt-2 text-amber-200"><i class="fa-solid fa-clock"></i> Libur Hari Raya Libur Nasional</li>
+                </ul>
+            </div>
+            <!-- Location & Contact -->
+            <div class="space-y-4">
+                <h4 class="text-white font-semibold text-base font-serif">Hubungi Kami</h4>
+                <p class="text-sm text-stone-400 leading-relaxed">
+                    Jl. Kuliner Indah No. 42, Senopati, Kebayoran Baru, Jakarta Selatan.
+                </p>
+                <p class="text-sm text-stone-400">
+                    <i class="fa-solid fa-phone text-bistro-500 mr-2"></i> +62 21 5555 7890
+                </p>
+                <p class="text-sm text-stone-400">
+                    <i class="fa-solid fa-envelope text-bistro-500 mr-2"></i> hello@savoriabistro.id
+                </p>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-stone-500">
+            <p>&copy; 2026 Savoria Bistro. Hak Cipta Dilindungi.</p>
+            <p>Didesain secara khusus untuk pengalaman digital bintang lima.</p>
+        </div>
+    </footer>
+
+    <!-- CHATBOT CONTAINER -->
+    <div class="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+        <!-- Floating Chat Bubble Toggle Button -->
+        <button id="chatbot-toggle-btn" onclick="toggleChatbot()" class="relative bg-gradient-to-tr from-bistro-900 to-bistro-800 hover:from-bistro-800 hover:to-bistro-900 text-white w-14 h-14 sm:w-16 sm:h-16 rounded-full shadow-2xl flex items-center justify-center transition-all duration-300 transform hover:scale-105 group focus:outline-none">
+            <!-- Pulsing Active Badge -->
+            <span class="absolute top-0 right-0 w-4.5 h-4.5 bg-green-500 border-2 border-white rounded-full flex items-center justify-center animate-ping"></span>
+            <span class="absolute top-0 right-0 w-4.5 h-4.5 bg-green-500 border-2 border-white rounded-full"></span>
+            <!-- Icons Toggle -->
+            <i id="toggle-chat-icon-open" class="fa-solid fa-comments text-2xl sm:text-3xl transition duration-300"></i>
+            <i id="toggle-chat-icon-close" class="fa-solid fa-xmark text-2xl sm:text-3xl hidden transition duration-300"></i>
+        </button>
+
+        <!-- Main Chat Window (Initially Hidden) -->
+        <div id="chatbot-window" class="hidden flex flex-col w-[350px] sm:w-[380px] h-[500px] sm:h-[550px] bg-white rounded-3xl shadow-2xl overflow-hidden border border-stone-100 transition-all duration-300 mb-4 animate__animated animate__fadeInUp">
+            
+            <!-- Chat Header -->
+            <div class="bg-gradient-to-r from-bistro-900 to-bistro-800 p-4 text-white flex items-center justify-between shadow-md">
+                <div class="flex items-center gap-3">
+                    <!-- Bot Avatar Area -->
+                    <div class="relative">
+                        <div class="w-10 h-10 rounded-full bg-amber-500 flex items-center justify-center text-white text-lg font-serif font-bold shadow-inner">
+                            S
+                        </div>
+                        <span class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-bistro-900 rounded-full"></span>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm tracking-wide flex items-center gap-1.5">Savoria Assistant <i class="fa-solid fa-circle-check text-sky-400 text-xs"></i></h3>
+                        <p class="text-xs text-stone-300">Siap Jawab Q&A 24/7</p>
+                    </div>
+                </div>
+                <!-- Action Controls -->
+                <div class="flex items-center gap-2">
+                    <button onclick="clearChatHistory()" title="Reset Obrolan" class="text-stone-300 hover:text-white p-1 rounded-lg hover:bg-white/10 transition text-sm">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                    <button onclick="toggleChatbot(false)" class="text-stone-300 hover:text-white p-1 rounded-lg hover:bg-white/10 transition text-lg">
+                        <i class="fa-solid fa-minus"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chat Content Body -->
+            <div id="chatbot-history" class="flex-1 p-4 overflow-y-auto bg-stone-50 space-y-4 chat-scrollbar">
+                <!-- Message Example 1 (Bot) -->
+                <div class="flex gap-2.5 items-start">
+                    <div class="w-8 h-8 rounded-full bg-bistro-500 flex items-center justify-center text-white text-xs font-serif font-bold flex-shrink-0">S</div>
+                    <div class="bg-white text-stone-800 p-3.5 rounded-2xl rounded-tl-none shadow-sm text-sm max-w-[80%] border border-stone-100">
+                        <p class="leading-relaxed">Selamat datang di <b>Savoria Bistro</b>! Saya asisten virtual Anda yang siap menjawab pertanyaan seputar menu, reservasi, lokasi, jam buka, dan info lainnya. 🍳</p>
+                    </div>
+                </div>
+
+                <!-- Message Example 2 (Bot Quick Action Pitch) -->
+                <div class="flex gap-2.5 items-start">
+                    <div class="w-8 h-8 rounded-full bg-bistro-500 flex items-center justify-center text-white text-xs font-serif font-bold flex-shrink-0">S</div>
+                    <div class="bg-white text-stone-800 p-3.5 rounded-2xl rounded-tl-none shadow-sm text-sm max-w-[80%] border border-stone-100">
+                        <p class="leading-relaxed">Silakan pilih topik bantuan cepat di bawah ini atau ketik langsung pertanyaan Anda:</p>
+                    </div>
+                </div>
+
+                <!-- Dynamic Target Container for New Messages -->
+                <div id="dynamic-chat-anchor" class="space-y-4"></div>
+
+                <!-- Typing Indicator Loader (Hidden by default) -->
+                <div id="chatbot-typing" class="hidden flex gap-2.5 items-start">
+                    <div class="w-8 h-8 rounded-full bg-bistro-500 flex items-center justify-center text-white text-xs font-serif font-bold flex-shrink-0">S</div>
+                    <div class="bg-white text-stone-500 py-3.5 px-5 rounded-2xl rounded-tl-none shadow-sm text-sm max-w-[80%] flex items-center gap-1.5 border border-stone-100">
+                        <span class="typing-dot w-2 h-2 bg-bistro-500 rounded-full"></span>
+                        <span class="typing-dot w-2 h-2 bg-bistro-500 rounded-full"></span>
+                        <span class="typing-dot w-2 h-2 bg-bistro-500 rounded-full"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Reply Buttons Container -->
+            <div class="px-4 py-2 bg-stone-100 flex gap-2 overflow-x-auto whitespace-nowrap chat-scrollbar border-t border-stone-200">
+                <button onclick="triggerQuickReply('Jam Buka')" class="px-3.5 py-1.5 bg-white hover:bg-amber-100 text-stone-700 hover:text-bistro-900 rounded-full text-xs font-medium border border-stone-200 transition-all flex items-center gap-1">
+                    ⏰ Jam Buka
+                </button>
+                <button onclick="triggerQuickReply('Rekomendasi Menu')" class="px-3.5 py-1.5 bg-white hover:bg-amber-100 text-stone-700 hover:text-bistro-900 rounded-full text-xs font-medium border border-stone-200 transition-all flex items-center gap-1">
+                    🌟 Rekomendasi Menu
+                </button>
+                <button onclick="triggerQuickReply('Lokasi & Kontak')" class="px-3.5 py-1.5 bg-white hover:bg-amber-100 text-stone-700 hover:text-bistro-900 rounded-full text-xs font-medium border border-stone-200 transition-all flex items-center gap-1">
+                    📍 Lokasi & Kontak
+                </button>
+                <button onclick="triggerQuickReply('Cara Reservasi')" class="px-3.5 py-1.5 bg-white hover:bg-amber-100 text-stone-700 hover:text-bistro-900 rounded-full text-xs font-medium border border-stone-200 transition-all flex items-center gap-1">
+                    📅 Cara Reservasi
+                </button>
+            </div>
+
+            <!-- Chat Footer Input Form -->
+            <form id="chatbot-form" onsubmit="handleChatSubmit(event)" class="p-3 bg-white border-t border-stone-200 flex gap-2 items-center">
+                <input id="chatbot-input" type="text" placeholder="Ketik pertanyaan di sini..." class="flex-1 bg-stone-50 text-stone-800 px-4 py-2.5 rounded-2xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-bistro-500 text-sm" autocomplete="off">
+                <button type="submit" class="bg-bistro-900 hover:bg-bistro-800 text-white w-10 h-10 rounded-2xl flex items-center justify-center shadow-md transition transform active:scale-95">
+                    <i class="fa-solid fa-paper-plane text-sm"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // --- CLIENT-SIDE HASH ROUTER ---
+        const routes = {
+            'beranda': 'view-beranda',
+            'tentang': 'view-tentang',
+            'menu': 'view-menu',
+            'testimoni': 'view-testimoni'
+        };
+
+        function handleRouting() {
+            // Get hash route (remove "#/" or "#")
+            let hash = window.location.hash.replace(/^#\/?/, '') || 'beranda';
+            
+            // Check if valid route, if not fallback to 'beranda'
+            if (!routes[hash]) {
+                hash = 'beranda';
+                window.location.hash = '#/beranda';
+            }
+
+            // Hide all views
+            document.querySelectorAll('.router-view').forEach(view => {
+                view.classList.add('hidden');
+            });
+
+            // Show active view
+            const activeViewId = routes[hash];
+            const activeView = document.getElementById(activeViewId);
+            if (activeView) {
+                activeView.classList.remove('hidden');
+            }
+
+            // Update Navigation Menu Active Styles
+            updateActiveNavStyles(hash);
+
+            // Scroll to Top smoothly
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateActiveNavStyles(activeHash) {
+            // Desktop links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                const linkVal = link.getAttribute('data-link');
+                if (linkVal === activeHash) {
+                    link.classList.add('text-bistro-500', 'border-bistro-500');
+                    link.classList.remove('text-stone-600', 'border-transparent');
+                } else {
+                    link.classList.remove('text-bistro-500', 'border-bistro-500');
+                    link.classList.add('text-stone-600', 'border-transparent');
+                }
+            });
+
+            // Mobile links
+            document.querySelectorAll('.mobile-nav-link').forEach(link => {
+                const linkVal = link.getAttribute('data-link');
+                if (linkVal === activeHash) {
+                    link.classList.add('text-bistro-500', 'pl-2', 'border-l-4', 'border-bistro-500');
+                    link.classList.remove('text-stone-600');
+                } else {
+                    link.classList.remove('text-bistro-500', 'pl-2', 'border-l-4', 'border-bistro-500');
+                    link.classList.add('text-stone-600');
+                }
+            });
+        }
+
+        // --- STREAMING_CHUNK: Menyusun efek audio notification dan interaktivitas menu... ---
+        // --- Web Audio API Chime Synthesis (Custom Notification Sound) ---
+        let audioCtx;
+        function playChime() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                
+                osc.frequency.setValueAtTime(783.99, now); // G5
+                osc.frequency.setValueAtTime(1046.50, now + 0.12); // C6
+                
+                gain.gain.setValueAtTime(0, now);
+                gain.gain.linearRampToValueAtTime(0.08, now + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.5);
+            } catch (err) {
+                console.log("Audio not allowed yet or not supported.");
+            }
+        }
+
+        // --- Landing Page Menu Category Tab Logic ---
+        function switchMenuTab(category) {
+            const tabs = document.querySelectorAll('.menu-tab-btn');
+            const cards = document.querySelectorAll('.menu-card');
+
+            // Toggle Tab UI
+            tabs.forEach(tab => {
+                if (tab.getAttribute('data-category') === category) {
+                    tab.className = "menu-tab-btn px-5 py-2.5 rounded-full font-medium text-xs sm:text-sm transition duration-300 bg-bistro-900 text-white shadow-md";
+                } else {
+                    tab.className = "menu-tab-btn px-5 py-2.5 rounded-full font-medium text-xs sm:text-sm transition duration-300 bg-white text-stone-600 hover:bg-stone-100 border border-stone-200";
+                }
+            });
+
+            // Filter Cards
+            const searchVal = document.getElementById('menu-search').value.toLowerCase();
+            cards.forEach(card => {
+                const cardCat = card.getAttribute('data-category');
+                const title = card.querySelector('.menu-title').textContent.toLowerCase();
+                const matchesCategory = (category === 'all' || cardCat === category);
+                const matchesSearch = title.includes(searchVal);
+
+                if (matchesCategory && matchesSearch) {
+                    card.classList.remove('hidden');
+                    card.classList.add('animate__animated', 'animate__fadeIn');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        // --- Live Search Menu ---
+        function searchMenu() {
+            const activeTab = document.querySelector('.menu-tab-btn.bg-bistro-900');
+            const activeCategory = activeTab ? activeTab.getAttribute('data-category') : 'all';
+            switchMenuTab(activeCategory);
+        }
+
+        // --- STREAMING_CHUNK: Mengatur mobile menu dan aksi penambahan testimoni... ---
+        // --- Mobile Navigation Menu Trigger ---
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('mobile-menu-icon');
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                icon.className = "fa-solid fa-xmark text-2xl";
+            } else {
+                menu.classList.add('hidden');
+                icon.className = "fa-solid fa-bars text-2xl";
+            }
+        }
+
+        // --- Chatbot Window Toggle Logic ---
+        function toggleChatbot(forceState) {
+            const botWindow = document.getElementById('chatbot-window');
+            const openIcon = document.getElementById('toggle-chat-icon-open');
+            const closeIcon = document.getElementById('toggle-chat-icon-close');
+            
+            let shouldOpen = botWindow.classList.contains('hidden');
+            if (forceState !== undefined) {
+                shouldOpen = forceState;
+            }
+
+            if (shouldOpen) {
+                botWindow.classList.remove('hidden');
+                openIcon.classList.add('hidden');
+                closeIcon.classList.remove('hidden');
+                document.getElementById('chatbot-input').focus();
+            } else {
+                botWindow.classList.add('hidden');
+                openIcon.classList.remove('hidden');
+                closeIcon.classList.add('hidden');
+            }
+        }
+
+        // --- Ask Details About Specific Menu ---
+        function askBotAbout(itemName) {
+            toggleChatbot(true);
+            setTimeout(() => {
+                simulateBotResponse(`ceritakan detail tentang hidangan ${itemName}`);
+            }, 300);
+        }
+
+        // --- Quick Reply Button Click ---
+        function triggerQuickReply(topic) {
+            appendUserMessage(topic);
+            simulateBotResponse(topic);
+        }
+
+        // --- Handle Input Form Submission ---
+        function handleChatSubmit(event) {
+            event.preventDefault();
+            const inputField = document.getElementById('chatbot-input');
+            const text = inputField.value.trim();
+            if (!text) return;
+
+            appendUserMessage(text);
+            inputField.value = '';
+            simulateBotResponse(text);
+        }
+
+        // --- STREAMING_CHUNK: Menyusun logika chat dan balasan otomatis AI simulator... ---
+        // --- Append User Message in UI ---
+        function appendUserMessage(text) {
+            const anchor = document.getElementById('dynamic-chat-anchor');
+            const userMsgHtml = `
+                <div class="flex gap-2.5 items-end justify-end">
+                    <div class="bg-gradient-to-tr from-bistro-900 to-bistro-800 text-white p-3.5 rounded-2xl rounded-tl-none shadow-sm text-sm max-w-[80%]">
+                        <p class="leading-relaxed">${escapeHtml(text)}</p>
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-stone-300 flex items-center justify-center text-stone-600 text-xs font-bold flex-shrink-0">
+                        <i class="fa-solid fa-user text-xs"></i>
+                    </div>
+                </div>
+            `;
+            anchor.insertAdjacentHTML('beforeend', userMsgHtml);
+            scrollToBottom();
+        }
+
+        // --- Smart Frontend Q&A NLP Simulation Database ---
+        function simulateBotResponse(userQuery) {
+            const typingIndicator = document.getElementById('chatbot-typing');
+            typingIndicator.classList.remove('hidden');
+            scrollToBottom();
+
+            // Lowercase matching for rule logic
+            const q = userQuery.toLowerCase();
+            let reply = "";
+
+            if (q.includes('jam') || q.includes('buka') || q.includes('tutup') || q.includes('operasional')) {
+                reply = "<b>Savoria Bistro buka setiap hari dengan jam operasional:</b><br><br>• Senin s/d Jumat: 10:00 - 22:00 WIB<br>• Sabtu & Minggu: 09:00 - 23:00 WIB<br><br>Kami menanti kedatangan Anda untuk makan siang spesial maupun makan malam yang elegan! 🍽️";
+            } 
+            else if (q.includes('rekomendasi') || q.includes('menu') || q.includes('makanan') || q.includes('enak') || q.includes('pilihan') || q.includes('spesial')) {
+                if (q.includes('wagyu') || q.includes('tenderloin')) {
+                    reply = "<b>Prime Wagyu Tenderloin</b> (Rp 245K) adalah mahakarya kami! Menggunakan daging sapi impor berkualitas marbling MB5, dimasak presisi dengan mentega herba khusus, disajikan dengan truffle fries murni. Hidangan terbaik untuk para pecinta daging sejati! 🥩✨";
+                } else if (q.includes('salmon')) {
+                    reply = "<b>Grilled Atlantic Salmon</b> (Rp 185K) diolah super segar, memiliki tekstur renyah di luar tapi sangat lembut di dalam. Dilengkapi saus lemon mentega yang segar dan quinoa kaya serat. Sehat dan lezat! 🐟";
+                } else if (q.includes('burrata') || q.includes('salad')) {
+                    reply = "<b>Creamy Italian Burrata</b> (Rp 115K) adalah hidangan pembuka terfavorit! Keju burrata segar yang meleleh lembut dipadu manisnya tomat pusaka serta harumnya pesto kemangi. Sempurna untuk memulai petualangan rasa Anda! 🥗";
+                } else if (q.includes('lava') || q.includes('cokelat')) {
+                    reply = "<b>Savoria Molten Lava</b> (Rp 75K) adalah hidangan penutup surgawi. Kue cokelat Belgia murni berlelehan hangat yang dipadukan dinginnya gelato vanilla bourbon madu. Sangat direkomendasikan untuk pencuci mulut! 🍫🍨";
+                } else if (q.includes('mocktail') || q.includes('citrus') || q.includes('minum')) {
+                    reply = "<b>Ruby Red Citrus Mocktail</b> (Rp 60K) mengombinasikan kesegaran delima merah murni dengan jeruk mandarin peras, ekstrak daun mint, dan sensasi soda dingin. Sangat pas menemani santapan Anda! 🍹";
+                } else {
+                    reply = "<b>Rekomendasi Utama Chef Minggu Ini:</b><br><br>1. <b>Prime Wagyu Tenderloin (Best Seller)</b> - Steak Wagyu MB5 super empuk (Rp 245.000)<br>2. <b>Grilled Atlantic Salmon</b> - Salmon lezat kaya gizi (Rp 185.000)<br>3. <b>Creamy Italian Burrata</b> - Salad pembuka premium (Rp 115.000)<br><br>Apakah ada menu di atas yang ingin Anda ketahui detail bahan pembuatannya? 😊";
+                }
+            } 
+            else if (q.includes('reservasi') || q.includes('booking') || q.includes('pesan meja') || q.includes('meja') || q.includes('tempat')) {
+                reply = "<b>Cara Reservasi Meja Sangat Mudah:</b><br><br>1. Hubungi tim reservasi kami langsung melalui Telepon/WhatsApp di <b>+62 21 5555 7890</b>.<br>2. Kirim email resmi ke <b>hello@savoriabistro.id</b>.<br>3. Atau, sebutkan di sini nama lengkap Anda, jumlah tamu, tanggal, dan jam reservasi. Saya akan mencatat reservasi Anda untuk langsung dikonfirmasi oleh staf kami! 😉";
+            } 
+            else if (q.includes('lokasi') || q.includes('alamat') || q.includes('dimana') || q.includes('senopati') || q.includes('jakarta') || q.includes('peta') || q.includes('cabang')) {
+                reply = "<b>Lokasi Savoria Bistro:</b><br>📍 Jl. Kuliner Indah No. 42, Senopati, Kebayoran Baru, Jakarta Selatan.<br><br><b>Patokan:</b> Sekitar 5 menit berkendara dari kawasan SCBD, tepat di seberang Taman Senopati Baru. Tersedia layanan parkir Valet gratis untuk setiap pengunjung! 🚗💨";
+            }
+            else if (q.includes('kontak') || q.includes('nomor') || q.includes('telepon') || q.includes('email') || q.includes('wa') || q.includes('whatsapp')) {
+                reply = "<b>Anda bisa menghubungi kami melalui kanal berikut:</b><br><br>📞 <b>Telepon:</b> +62 21 5555 7890<br>🟢 <b>WhatsApp Resmi:</b> +62 812-3456-7890<br>✉️ <b>Email:</b> hello@savoriabistro.id<br>📸 <b>Instagram:</b> @SavoriaBistro";
+            }
+            else if (q.includes('halo') || q.includes('hai') || q.includes('p') || q.includes('pagi') || q.includes('siang') || q.includes('sore') || q.includes('malam') || q.includes('hello')) {
+                reply = "Halo! Senang bisa menyapa Anda. Ada hal menarik yang bisa saya bantu jelaskan tentang menu istimewa, promosi, atau reservasi meja hari ini? 😊✨";
+            }
+            else if (q.includes('promosi') || q.includes('promo') || q.includes('diskon') || q.includes('murah')) {
+                reply = "<b>Kabar Gembira! Promo Aktif Bulan Ini:</b><br><br>🎁 <b>Weekday Lunch Set:</b> Diskon 15% untuk semua menu utama pada Senin-Kamis mulai pukul 11.00 s/d 14.00 WIB!<br>💳 <b>Bank Partner:</b> Cashback hingga Rp 100.000 menggunakan Kartu Kredit BCA & Mandiri.<br><br>Yuk manfaatkan promonya untuk bersantap mewah hemat hari ini! 🥳";
+            }
+            else {
+                reply = "Maaf, saya belum memahami pertanyaan tersebut secara spesifik. 🥺<br><br>Silakan coba gunakan menu bantuan cepat di bawah atau tanyakan tentang:<br>• <b>Jam Buka</b> restoran<br>• <b>Rekomendasi Menu</b> unggulan<br>• <b>Lokasi</b> dan rute jalan<br>• Cara melakukan <b>Reservasi</b> meja";
+            }
+
+            // Simulated AI processing time (1.2 to 2 seconds random delay)
+            const randomDelay = Math.floor(Math.random() * 800) + 1200;
+            setTimeout(() => {
+                typingIndicator.classList.add('hidden');
+                appendBotMessage(reply);
+                playChime();
+            }, randomDelay);
+        }
+
+        // --- STREAMING_CHUNK: Mengakhiri integrasi script dengan form submit testimoni... ---
+        // --- Append Bot Response in UI with Fade In effect ---
+        function appendBotMessage(htmlContent) {
+            const anchor = document.getElementById('dynamic-chat-anchor');
+            const botMsgHtml = `
+                <div class="flex gap-2.5 items-start animate__animated animate__fadeIn">
+                    <div class="w-8 h-8 rounded-full bg-bistro-500 flex items-center justify-center text-white text-xs font-serif font-bold flex-shrink-0">S</div>
+                    <div class="bg-white text-stone-800 p-3.5 rounded-2xl rounded-tl-none shadow-sm text-sm max-w-[80%] border border-stone-100">
+                        <div class="leading-relaxed text-stone-700">${htmlContent}</div>
+                    </div>
+                </div>
+            `;
+            anchor.insertAdjacentHTML('beforeend', botMsgHtml);
+            scrollToBottom();
+        }
+
+        // --- Helper: Scroll Chat Container to Bottom ---
+        function scrollToBottom() {
+            const chatHistory = document.getElementById('chatbot-history');
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        // --- Clear Chat History Feature ---
+        function clearChatHistory() {
+            const anchor = document.getElementById('dynamic-chat-anchor');
+            anchor.innerHTML = `
+                <div class="flex gap-2.5 items-start animate__animated animate__fadeIn">
+                    <div class="w-8 h-8 rounded-full bg-bistro-500 flex items-center justify-center text-white text-xs font-serif font-bold flex-shrink-0">S</div>
+                    <div class="bg-white text-stone-800 p-3.5 rounded-2xl rounded-tl-none shadow-sm text-sm max-w-[80%] border border-stone-100">
+                        <p class="leading-relaxed">Sistem berhasil direset. Ada hal baru yang bisa saya bantu jawab hari ini? 🧹✨</p>
+                    </div>
+                </div>
+            `;
+            scrollToBottom();
+        }
+
+        // --- Submit New Testimonial Dinamis ---
+        function submitTestimonial(event) {
+            event.preventDefault();
+            const name = document.getElementById('testi-name').value;
+            const role = document.getElementById('testi-role').value;
+            const message = document.getElementById('testi-message').value;
+            const stars = parseInt(document.getElementById('testi-stars').value);
+
+            let starsHtml = '';
+            for (let i = 0; i < stars; i++) {
+                starsHtml += '<i class="fa-solid fa-star"></i>';
+            }
+
+            const grid = document.getElementById('testimonial-grid');
+            const newCardHtml = `
+                <div class="bg-amber-50/50 p-8 rounded-3xl border border-bistro-200 flex flex-col justify-between animate__animated animate__zoomIn">
+                    <div class="space-y-4">
+                        <div class="flex text-amber-400 gap-1">
+                            ${starsHtml}
+                        </div>
+                        <p class="text-stone-600 italic">"${escapeHtml(message)}"</p>
+                    </div>
+                    <div class="flex items-center gap-4 pt-6 mt-6 border-t border-bistro-100">
+                        <div class="w-12 h-12 rounded-full bg-bistro-500 flex items-center justify-center text-white font-bold text-sm">
+                            ${name.substring(0, 2).toUpperCase()}
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-stone-900 text-sm">${escapeHtml(name)}</h4>
+                            <p class="text-xs text-stone-400">${escapeHtml(role)}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            grid.insertAdjacentHTML('afterbegin', newCardHtml);
+            
+            // Clear Form
+            document.getElementById('testimonial-form').reset();
+            
+            // Info feedback to customer
+            toggleChatbot(true);
+            setTimeout(() => {
+                appendBotMessage(`Terima kasih banyak atas ulasannya yang luar biasa, kak <b>${name}</b>! Ulasan kakak sangat berarti bagi perkembangan Savoria Bistro. 💖🍳`);
+            }, 600);
+        }
+
+        // --- Helper: Escape HTML to avoid security issues ---
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // --- LISTEN ROUTE EVENTS ---
+        window.addEventListener('hashchange', handleRouting);
+        window.addEventListener('load', () => {
+            // Initial routing
+            handleRouting();
+            console.log("Savoria Bistro SPA Router fully loaded & active.");
+        });
+    </script>
+</body>
+</html>
